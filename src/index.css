@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    --background: #05060A;
+    --foreground: #F8FAFC;
+    --card: #0B0E14;
+    --sidebar: #0B0E14;
+    --border: #1E293B;
+    --input: #0F172A;
+    --primary: #818CF8;
+    --primary-muted: rgba(99, 102, 241, 0.1);
+    --secondary: #1E293B;
+    --muted: #475569;
+    --accent: #6366F1;
+    --text-main: #E2E8F0;
+    --text-muted: #94A3B8;
+    --chat-gradient: radial-gradient(circle at top right, #111827 0%, #05060A 100%);
+  }
+
+  .light-mode {
+    --background: #F8FAFC;
+    --foreground: #0F172A;
+    --card: #FFFFFF;
+    --sidebar: #F1F5F9;
+    --border: #E2E8F0;
+    --input: #FFFFFF;
+    --primary: #4F46E5;
+    --primary-muted: rgba(79, 70, 229, 0.1);
+    --secondary: #F1F5F9;
+    --muted: #94A3B8;
+    --accent: #4F46E5;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --chat-gradient: radial-gradient(circle at top right, #FFFFFF 0%, #F8FAFC 100%);
+  }
+
+  body {
+    @apply bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-indigo-500/30 selection:text-white font-sans transition-colors duration-300;
+  }
+}
+
+.nova-orb {
+  @apply w-3 h-3 rounded-full bg-[var(--primary)];
+  box-shadow: 0 0 12px var(--primary), 0 0 24px rgba(129, 140, 248, 0.4);
+}
+
+.chat-area-gradient {
+  background: var(--chat-gradient);
+}
+
+.markdown-content p {
+  @apply mb-4 last:mb-0;
+}
+
+.markdown-content pre {
+  @apply bg-[#0D1117] text-zinc-100 p-4 rounded-xl overflow-x-auto my-4 font-mono text-xs border border-[#1E293B];
+}
+
+.markdown-content code {
+  @apply bg-white/10 px-1 py-0.5 rounded text-[#818CF8] font-mono text-[0.9em];
+}
+
+.markdown-content pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+
+.markdown-content ul, .markdown-content ol {
+  @apply mb-4 ml-6;
+}
+
+.markdown-content ul {
+  @apply list-disc;
+}
+
+.markdown-content ol {
+  @apply list-decimal;
+}
+
+.markdown-content li {
+  @apply mb-1;
+}
+
+.markdown-content h1, .markdown-content h2, .markdown-content h3 {
+  @apply font-bold mt-6 mb-2 text-white;
+}
+
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
