@@ -23,7 +23,41 @@ export const ChatInterface: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [activeMood, setActiveMood] = useState('Assistant');
   const [isLightMode, setIsLightMode] = useState(false);
+  const [userApiKey, setUserApiKey] = useState('');
+  const [isListening, setIsListening] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const startListening = () => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      alert("Voice recognition is not supported in this browser. Try Chrome!");
+      return;
+    }
+
+    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      setInput(prev => prev + (prev ? ' ' : '') + transcript);
+    };
+
+    recognition.start();
+  };
+
+  useEffect(() => {
+    // Check if key is in localStorage on mount
+    const savedKey = localStorage.getItem('nova_api_key');
+    if (savedKey) setUserApiKey(savedKey);
+  }, []);
+
+  const saveApiKey = (key: string) => {
+    setUserApiKey(key);
+    localStorage.setItem('nova_api_key', key);
+  };
 
   useEffect(() => {
     if (isLightMode) {
@@ -61,7 +95,7 @@ export const ChatInterface: React.FC = () => {
       parts: [{ text: msg.content }]
     }));
 
-    const responseText = await getGeminiResponse(history, input);
+    const responseText = await getGeminiResponse(history, input, userApiKey);
 
     const assistantMessage: Message = {
       id: (Date.now() + 1).toString(),
@@ -93,7 +127,22 @@ export const ChatInterface: React.FC = () => {
           </Button>
 
           <nav className="mt-8 space-y-4">
-            <div className="text-[11px] text-[var(--muted)] uppercase tracking-wider font-semibold">Recents</div>
+            <div className="text-[11px] text-[var(--muted)] uppercase tracking-wider font-semibold">Settings</div>
+            <div className="px-3 py-3 rounded-lg bg-white/5 border border-white/5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] text-[var(--text-muted)] font-bold uppercase">Gemini API Key</span>
+                {userApiKey && <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10B981]" />}
+              </div>
+              <Input 
+                type="password"
+                placeholder="Paste key here..."
+                value={userApiKey}
+                onChange={(e) => saveApiKey(e.target.value)}
+                className="h-8 text-xs bg-[var(--background)] border-[var(--border)] text-white focus-visible:ring-1 focus-visible:ring-indigo-500"
+              />
+            </div>
+
+            <div className="text-[11px] text-[var(--muted)] uppercase tracking-wider font-semibold pt-4">Recents</div>
             <div className="space-y-1">
               {['Coffee Shop Naming', 'React Hooks Debugging', 'Morning Routine Tips'].map((item, i) => (
                 <div key={i} className={cn(
@@ -215,7 +264,11 @@ export const ChatInterface: React.FC = () => {
                  <Button 
                    variant="ghost" 
                    size="icon" 
-                   className="text-[var(--text-muted)] hover:text-[var(--primary)] hover:bg-[var(--primary-muted)]"
+                   onClick={startListening}
+                   className={cn(
+                     "transition-all duration-300",
+                     isListening ? "text-red-500 animate-pulse bg-red-500/10" : "text-[var(--text-muted)] hover:text-[var(--primary)] hover:bg-[var(--primary-muted)]"
+                   )}
                  >
                    <Mic className="h-5 w-5" />
                  </Button>

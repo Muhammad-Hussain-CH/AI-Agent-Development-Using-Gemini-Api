@@ -31,8 +31,14 @@ COMMUNICATION RULES:
 
 Response format should follow your internal logic: direct answer first, then a short explanation, then examples/steps if useful. Keep it conversational.`;
 
-export const getGeminiResponse = async (history: { role: string; parts: { text: string }[] }[], message: string) => {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+export const getGeminiResponse = async (history: { role: string; parts: { text: string }[] }[], message: string, customApiKey?: string) => {
+  const apiKey = customApiKey || process.env.GEMINI_API_KEY;
+  
+  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
+    return "It looks like your API key isn't set up yet! Please paste your key in the sidebar so we can start talking.";
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
   
   try {
     const response = await ai.models.generateContent({
